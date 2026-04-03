@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⭐ 英検2級 復習テスト</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f0f4f8;min-height:100vh;padding-bottom:80px;}
+.header{background:linear-gradient(135deg,#b45309,#f59e0b);color:white;padding:12px 16px;}
+.header-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.header h1{font-size:1rem;flex:1;}
+.btn-hd{background:rgba(255,255,255,0.25);border:none;color:white;border-radius:8px;padding:4px 10px;font-size:0.75rem;cursor:pointer;}
+.header p{font-size:0.76rem;opacity:.9;}
+.mute-bar{display:flex;align-items:center;justify-content:flex-end;padding:6px 16px;max-width:700px;margin:0 auto;}
+.mute-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
+.mute-wrap span{font-size:0.78rem;color:#555;font-weight:bold;}
+.mute-track{width:42px;height:22px;background:#ccc;border-radius:99px;position:relative;transition:background .25s;flex-shrink:0;}
+.mute-track.on{background:#f59e0b;}
+.mute-thumb{width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform .25s;}
+.mute-track.on .mute-thumb{transform:translateX(20px);}
+.mode-bar{max-width:700px;margin:10px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.mode-btn{padding:9px 16px;border:2px solid #f59e0b;border-radius:22px;background:white;color:#b45309;font-size:0.82rem;font-weight:bold;cursor:pointer;transition:all .15s;text-align:center;line-height:1.3;}
+.mode-btn.active{background:linear-gradient(135deg,#b45309,#f59e0b);color:white;border-color:transparent;}
+.stat-bar{max-width:700px;margin:10px auto;padding:0 16px;}
+.stat-card{background:white;border-radius:12px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.08);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.stat-num{font-size:1.6rem;font-weight:bold;color:#f59e0b;}
+.stat-lbl{font-size:0.72rem;color:#888;}
+.btn-reload{padding:6px 14px;background:#EBF3FB;border:none;border-radius:10px;color:#4472C4;font-size:0.76rem;font-weight:bold;cursor:pointer;}
+.btn-clear{padding:6px 14px;background:#fdecea;border:none;border-radius:10px;color:#c62828;font-size:0.76rem;font-weight:bold;cursor:pointer;margin-left:auto;}
+/* フラッシュ */
+.flash-wrap{max-width:500px;margin:0 auto;padding:0 16px;}
+.fmb{display:block;text-align:center;margin-bottom:8px;}
+.fmb span{display:inline-block;padding:3px 14px;border-radius:20px;font-size:0.78rem;font-weight:bold;background:#fff8e1;color:#b45309;}
+.order-bar{display:flex;gap:6px;justify-content:center;margin-bottom:8px;}
+.ord-btn{padding:4px 14px;border:2px solid #f59e0b;border-radius:14px;background:white;color:#b45309;font-size:0.76rem;font-weight:bold;cursor:pointer;}
+.ord-btn.active{background:linear-gradient(135deg,#b45309,#f59e0b);color:white;border-color:transparent;}
+.flash-card{background:white;border-radius:20px;box-shadow:0 6px 24px rgba(180,83,9,0.15);padding:28px 22px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;}
+.flash-hint{font-size:0.68rem;color:#ccc;margin-bottom:6px;}
+.flash-main{font-size:1.9rem;font-weight:bold;color:#17375E;margin-bottom:4px;}
+.flash-kana{font-size:0.85rem;color:#888;}
+.flash-ans{font-size:1.3rem;color:#b45309;font-weight:bold;margin-top:8px;display:none;}
+.flash-cat{font-size:0.68rem;color:#aaa;margin-top:8px;}
+.flash-counter{font-size:0.72rem;color:#aaa;margin-top:6px;}
+.flash-prog{width:100%;background:#eee;border-radius:99px;height:4px;margin-top:6px;overflow:hidden;}
+.flash-bar{height:4px;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#b45309);transition:width .3s;}
+.flash-ctrl{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;}
+.fc{padding:8px 14px;border:none;border-radius:18px;font-size:0.8rem;font-weight:bold;cursor:pointer;}
+.fc-play{background:linear-gradient(135deg,#b45309,#f59e0b);color:white;}
+.fc-stop{background:linear-gradient(135deg,#e53935,#b71c1c);color:white;}
+.fc-prev,.fc-next2{background:#eee;color:#555;}
+.fc-next2{background:linear-gradient(135deg,#22a06b,#145e3e);color:white;}
+/* クイズ */
+.quiz-wrap{max-width:500px;margin:0 auto;padding:0 16px;}
+.quiz-card{background:white;border-radius:20px;box-shadow:0 4px 20px rgba(180,83,9,0.12);padding:24px 20px;text-align:center;margin-bottom:14px;}
+.quiz-q{font-size:1.8rem;font-weight:bold;color:#17375E;margin-bottom:3px;}
+.quiz-kana{font-size:0.83rem;color:#888;}
+.quiz-sub{font-size:0.68rem;color:#f59e0b;margin-top:4px;}
+.quiz-num{font-size:0.7rem;color:#aaa;margin-top:4px;}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.choice-btn{padding:12px 7px;border:2px solid #d0dff0;border-radius:14px;background:white;font-size:0.86rem;font-weight:bold;color:#333;cursor:pointer;transition:all .2s;line-height:1.4;}
+.choice-btn:hover{border-color:#f59e0b;background:#fff8e1;}
+.choice-btn.correct{border-color:#22a06b;background:#e6f4ee;color:#145e3e;}
+.choice-btn.wrong{border-color:#e53935;background:#fdecea;color:#b71c1c;}
+.choice-btn.show-correct{border-color:#22a06b;background:#e6f4ee;color:#145e3e;}
+.quiz-result{font-size:0.95rem;font-weight:bold;text-align:center;min-height:26px;margin-bottom:6px;}
+.quiz-result.ok{color:#22a06b;}.quiz-result.ng{color:#e53935;}
+.score-bar{max-width:500px;margin:0 auto 10px;background:white;border-radius:12px;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.08);display:none;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.score-bar.show{display:flex;}
+.s-item{text-align:center;}.s-val{font-size:1.3rem;font-weight:bold;}.s-lbl{font-size:0.62rem;color:#888;}
+.s-ok{color:#22a06b;}.s-ng{color:#e53935;}.s-rt{color:#17375E;}
+/* 一覧 */
+.list-wrap{max-width:700px;margin:0 auto;padding:0 16px;}
+.cat-sec{margin-bottom:16px;}
+.cat-sec-hd{background:white;border-radius:10px 10px 0 0;padding:8px 14px;border-bottom:2px solid #EBF3FB;display:flex;align-items:center;justify-content:space-between;}
+.cat-sec-hd span{font-size:0.88rem;font-weight:bold;color:#17375E;}
+.cat-sec-hd a{font-size:0.72rem;color:#f59e0b;cursor:pointer;text-decoration:none;}
+.wl-table{width:100%;border-collapse:collapse;background:white;border-radius:0 0 10px 10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.07);}
+.wl-table td{border:1px solid #dde3f0;padding:7px 8px;font-size:0.83rem;vertical-align:middle;}
+.wl-table tr:nth-child(even) td{background:#fff8e1;}
+.wl-star{width:30px;text-align:center;font-size:1rem;cursor:pointer;}
+.wl-en{font-weight:bold;color:#17375E;}
+.wl-kana{color:#888;font-size:0.72rem;}
+.wl-ja{color:#4472C4;font-weight:bold;}
+.wl-spk{width:38px;text-align:center;}
+/* 共通 */
+.speak-btn{background:linear-gradient(135deg,#4472C4,#17375E);border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(23,55,94,0.3);}
+.speak-btn svg{width:16px;height:16px;fill:white;}
+.empty-msg{text-align:center;padding:40px 20px;color:#aaa;font-size:0.9rem;background:white;border-radius:14px;margin:0 16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #dde3f0;padding:8px 12px;display:flex;gap:7px;justify-content:center;box-shadow:0 -2px 10px rgba(0,0,0,0.08);z-index:200;}
+.btn{padding:9px 18px;border:none;border-radius:22px;font-size:0.84rem;font-weight:bold;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,0.12);}
+.btn-home{background:#eee;color:#555;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+@media(max-width:400px){.choices{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <button class="btn-hd" onclick="location.href='hs_index.html'">🏠 トップ</button>
+    <h1>⭐ 英検2級 復習テスト</h1>
+  </div>
+  <p>⭐チェックした単語だけを復習しよう</p>
+</div>
+<div class="mute-bar">
+  <div class="mute-wrap" id="muteWrap">
+    <span id="muteLabel">🔊 音声ON</span>
+    <div class="mute-track" id="muteTrack"><div class="mute-thumb"></div></div>
+  </div>
+</div>
+<div class="mode-bar">
+  <button class="mode-btn active" id="modeFlashA" onclick="setMode('flashA')">📖 フラッシュ<br><small>英語→意味</small></button>
+  <button class="mode-btn" id="modeFlashB" onclick="setMode('flashB')">📖 フラッシュ<br><small>意味→英語</small></button>
+  <button class="mode-btn" id="modeQuizAB" onclick="setMode('quizAB')">🎯 四択<br><small>英語→意味</small></button>
+  <button class="mode-btn" id="modeQuizBA" onclick="setMode('quizBA')">🎯 四択<br><small>意味→英語</small></button>
+  <button class="mode-btn" id="modeList" onclick="setMode('list')">📋 一覧<br><small>全チェック語</small></button>
+</div>
+<div class="stat-bar">
+  <div class="stat-card">
+    <div><div class="stat-num" id="statNum">0</div><div class="stat-lbl">⭐ チェック中の単語</div></div>
+    <button class="btn-reload" onclick="reload()">🔄 更新</button>
+    <button class="btn-clear" onclick="clearAll()">🗑 全解除</button>
+  </div>
+</div>
+<div id="viewFlash" style="display:none;"></div>
+<div id="viewQuiz"  style="display:none;"></div>
+<div id="viewList"  style="display:none;"></div>
+<div id="viewEmpty" style="display:none;">
+  <div class="empty-msg">
+    <div style="font-size:3rem;margin-bottom:10px;">⭐</div>
+    <p>チェックした単語がありません。</p>
+    <p style="margin-top:8px;font-size:0.82rem;">各単元の単語一覧で ☆ をタップしてチェックしましょう！</p>
+  </div>
+</div>
+<div class="bottom-bar">
+  <button class="btn btn-home" onclick="location.href='hs_index.html'">🏠 トップへ</button>
+</div>
+
+<script>
+const ALL_WORDS=[{"en": "achieve", "kana": "ア【チーブ】", "ja": "達成する", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "accomplish", "kana": "ア【カン】プリッシュ", "ja": "成し遂げる", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "acquire", "kana": "ア【クワイア】", "ja": "習得する・得る", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "obtain", "kana": "オブ【テイン】", "ja": "手に入れる", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "gain", "kana": "ゲイン", "ja": "得る・獲得する", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "earn", "kana": "アーン", "ja": "稼ぐ・得る", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "adopt", "kana": "ア【ドプト】", "ja": "採用する・取り入れる", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "adapt", "kana": "ア【ダプト】", "ja": "適応する", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "adjust", "kana": "ア【ジャスト】", "ja": "調整する", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "accumulate", "kana": "ア【キューム】レイト", "ja": "蓄積する", "cat": "動詞：達成・獲得", "unit": 1, "lsKey": "HS_0101", "file": "HS_0101.html"}, {"en": "affect", "kana": "ア【フェクト】", "ja": "影響する", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "influence", "kana": "【イン】フルエンス", "ja": "影響を与える", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "transform", "kana": "トランス【フォーム】", "ja": "変える・変容させる", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "reform", "kana": "リ【フォーム】", "ja": "改革する", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "expand", "kana": "イクス【パンド】", "ja": "拡大する", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "extend", "kana": "イクス【テンド】", "ja": "延ばす・広げる", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "generate", "kana": "【ジェ】ネレイト", "ja": "生み出す", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "eliminate", "kana": "イ【リミ】ネイト", "ja": "取り除く・排除する", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "accelerate", "kana": "アク【セレ】レイト", "ja": "加速する", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "fluctuate", "kana": "【フラク】チュエイト", "ja": "変動する", "cat": "動詞：影響・変化", "unit": 1, "lsKey": "HS_0201", "file": "HS_0201.html"}, {"en": "analyze", "kana": "【ア】ナライズ", "ja": "分析する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "evaluate", "kana": "イ【ヴァ】リュエイト", "ja": "評価する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "assess", "kana": "ア【セス】", "ja": "査定する・評価する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "examine", "kana": "イグ【ザ】ミン", "ja": "調べる・検討する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "identify", "kana": "アイ【デン】ティファイ", "ja": "特定する・識別する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "determine", "kana": "ディ【ター】ミン", "ja": "決定する・断定する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "define", "kana": "ディ【ファイン】", "ja": "定義する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "assume", "kana": "ア【スューム】", "ja": "仮定する・思い込む", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "estimate", "kana": "【エス】ティメイト", "ja": "見積もる・推定する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "indicate", "kana": "【イン】ディケイト", "ja": "示す・指摘する", "cat": "動詞：思考・判断", "unit": 1, "lsKey": "HS_0301", "file": "HS_0301.html"}, {"en": "participate", "kana": "パー【ティ】シペイト", "ja": "参加する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "contribute", "kana": "コン【トリ】ビュート", "ja": "貢献する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "cooperate", "kana": "コウ【オペ】レイト", "ja": "協力する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "compete", "kana": "コム【ピート】", "ja": "競争する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "negotiate", "kana": "ニ【ゴウ】シエイト", "ja": "交渉する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "advocate", "kana": "【ア】ドヴォケイト", "ja": "主張する・支持する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "protest", "kana": "プロ【テスト】", "ja": "抗議する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "regulate", "kana": "【レ】ギュレイト", "ja": "規制する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "restrict", "kana": "リ【ストリクト】", "ja": "制限する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "distribute", "kana": "ディス【トリ】ビュート", "ja": "分配する・配布する", "cat": "動詞：社会・行動", "unit": 1, "lsKey": "HS_0401", "file": "HS_0401.html"}, {"en": "recognize", "kana": "【レコ】グナイズ", "ja": "認識する・気づく", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "acknowledge", "kana": "アク【ノ】リッジ", "ja": "認める・承認する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "reveal", "kana": "リ【ヴィール】", "ja": "明らかにする", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "inform", "kana": "イン【フォーム】", "ja": "知らせる・通知する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "communicate", "kana": "コ【ミュ】ニケイト", "ja": "伝える・意思疎通する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "investigate", "kana": "イン【ヴェ】スティゲイト", "ja": "調査する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "explore", "kana": "イクス【プロー】", "ja": "探求する・探索する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "observe", "kana": "オブ【ザーブ】", "ja": "観察する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "ignore", "kana": "イグ【ノー】", "ja": "無視する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "justify", "kana": "【ジャス】ティファイ", "ja": "正当化する", "cat": "動詞：認知・情報", "unit": 1, "lsKey": "HS_0501", "file": "HS_0501.html"}, {"en": "encourage", "kana": "エン【カ】リッジ", "ja": "励ます・奨励する", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "inspire", "kana": "イン【スパイア】", "ja": "刺激する・鼓舞する", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "motivate", "kana": "【モウ】ティヴェイト", "ja": "動機づける", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "facilitate", "kana": "ファ【シリ】テイト", "ja": "促進する・容易にする", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "integrate", "kana": "【イン】テグレイト", "ja": "統合する", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "reinforce", "kana": "リーイン【フォース】", "ja": "強化する", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "strengthen", "kana": "【ストレ】ングスン", "ja": "強くする", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "sustain", "kana": "サス【テイン】", "ja": "維持する", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "ensure", "kana": "エン【シュア】", "ja": "確保する・確実にする", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "promote", "kana": "プロ【モウト】", "ja": "促進する・宣伝する", "cat": "動詞：支援・変革", "unit": 1, "lsKey": "HS_0601", "file": "HS_0601.html"}, {"en": "struggle", "kana": "【スト】ラグル", "ja": "苦労する・奮闘する", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "cope", "kana": "コウプ", "ja": "対処する・うまくやる", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "overcome", "kana": "オウバー【カム】", "ja": "克服する", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "survive", "kana": "サ【ヴァイブ】", "ja": "生き延びる", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "avoid", "kana": "ア【ヴォイド】", "ja": "避ける", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "abandon", "kana": "ア【バン】ドン", "ja": "捨てる・断念する", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "deprive", "kana": "ディ【プライブ】", "ja": "奪う", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "deteriorate", "kana": "ディ【ティア】リオレイト", "ja": "悪化する", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "collapse", "kana": "コ【ラプス】", "ja": "崩壊する・倒れる", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "interfere", "kana": "インター【フィア】", "ja": "干渉する・邪魔する", "cat": "動詞：困難・対処", "unit": 1, "lsKey": "HS_0701", "file": "HS_0701.html"}, {"en": "involve", "kana": "イン【ヴォルブ】", "ja": "含む・巻き込む", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "establish", "kana": "イ【スタ】ブリッシュ", "ja": "設立する・確立する", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "maintain", "kana": "メイン【テイン】", "ja": "維持する", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "publish", "kana": "【パブ】リッシュ", "ja": "出版する・発表する", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "launch", "kana": "ローンチ", "ja": "始める・打ち上げる", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "emerge", "kana": "イ【マージ】", "ja": "現れる・浮上する", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "flourish", "kana": "【フラ】リッシュ", "ja": "繁栄する", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "migrate", "kana": "【マイ】グレイト", "ja": "移住する・移動する", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "deplete", "kana": "ディ【プリート】", "ja": "枯渇させる", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "absorb", "kana": "アブ【ソーブ】", "ja": "吸収する", "cat": "動詞：その他重要", "unit": 1, "lsKey": "HS_0801", "file": "HS_0801.html"}, {"en": "poverty", "kana": "【ポ】ヴァティ", "ja": "貧困", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "crisis", "kana": "【クライ】シス", "ja": "危機", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "conflict", "kana": "【コン】フリクト", "ja": "対立・紛争", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "disaster", "kana": "ディ【ザ】スター", "ja": "災害・惨事", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "violence", "kana": "【ヴァイ】オレンス", "ja": "暴力", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "discrimination", "kana": "ディスクリミ【ネイ】ション", "ja": "差別", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "prejudice", "kana": "【プレ】ジュディス", "ja": "偏見", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "epidemic", "kana": "エピ【デ】ミック", "ja": "流行病・感染拡大", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "inequality", "kana": "イニ【クォ】リティ", "ja": "不平等", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "corruption", "kana": "コ【ラプ】ション", "ja": "腐敗・汚職", "cat": "名詞：社会・問題", "unit": 1, "lsKey": "HS_0901", "file": "HS_0901.html"}, {"en": "diversity", "kana": "ダイ【バー】シティ", "ja": "多様性", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "sustainability", "kana": "サステイナ【ビリ】ティ", "ja": "持続可能性", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "drought", "kana": "ドラウト", "ja": "干ばつ", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "evolution", "kana": "エボ【ルー】ション", "ja": "進化", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "organism", "kana": "【オー】ガニズム", "ja": "生物・有機体", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "fossil", "kana": "【フォ】ッスル", "ja": "化石", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "hypothesis", "kana": "ハイ【ポ】セシス", "ja": "仮説", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "nutrition", "kana": "ニュー【トリ】ション", "ja": "栄養", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "metabolism", "kana": "メ【タ】ボリズム", "ja": "代謝", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "ecosystem", "kana": "【イーコ】システム", "ja": "生態系", "cat": "名詞：環境・科学", "unit": 1, "lsKey": "HS_1001", "file": "HS_1001.html"}, {"en": "economy", "kana": "イ【コノ】ミー", "ja": "経済", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "democracy", "kana": "ディ【モク】ラシー", "ja": "民主主義", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "capitalism", "kana": "【キャ】ピタリズム", "ja": "資本主義", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "budget", "kana": "【バ】ジット", "ja": "予算", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "subsidy", "kana": "【サブ】シディ", "ja": "補助金", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "regulation", "kana": "レギュ【レイ】ション", "ja": "規制・規定", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "welfare", "kana": "【ウェル】フェア", "ja": "福祉", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "labor", "kana": "【レイ】バー", "ja": "労働", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "priority", "kana": "プライ【オ】リティ", "ja": "優先事項", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "sanction", "kana": "【サンク】ション", "ja": "制裁・承認", "cat": "名詞：経済・政治", "unit": 1, "lsKey": "HS_1101", "file": "HS_1101.html"}, {"en": "principle", "kana": "【プリン】シプル", "ja": "原則・主義", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "ideology", "kana": "アイディ【オロ】ジー", "ja": "イデオロギー・思想", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "perspective", "kana": "パー【スペク】ティブ", "ja": "視点・観点", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "philosophy", "kana": "フィ【ロ】ソフィー", "ja": "哲学", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "integrity", "kana": "イン【テ】グリティ", "ja": "誠実さ・高潔さ", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "wisdom", "kana": "【ウィ】ズダム", "ja": "知恵", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "compassion", "kana": "コム【パ】ション", "ja": "思いやり", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "tolerance", "kana": "【トレ】ランス", "ja": "寛容さ", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "morality", "kana": "モ【ラ】リティ", "ja": "道徳・倫理", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "justice", "kana": "【ジャス】ティス", "ja": "正義・公正", "cat": "名詞：思想・価値", "unit": 1, "lsKey": "HS_1201", "file": "HS_1201.html"}, {"en": "community", "kana": "コ【ミュー】ニティ", "ja": "地域社会・共同体", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "institution", "kana": "インスティ【テュー】ション", "ja": "機関・制度", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "infrastructure", "kana": "【イン】フラストラクチャー", "ja": "インフラ・基盤", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "organization", "kana": "オーガニ【ゼイ】ション", "ja": "組織・団体", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "leadership", "kana": "【リー】ダーシップ", "ja": "リーダーシップ", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "cooperation", "kana": "コウオペ【レイ】ション", "ja": "協力", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "initiative", "kana": "イ【ニシ】アティブ", "ja": "主導権・取り組み", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "strategy", "kana": "【スト】ラテジー", "ja": "戦略", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "innovation", "kana": "イノ【ヴェイ】ション", "ja": "革新・イノベーション", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "network", "kana": "【ネット】ワーク", "ja": "ネットワーク", "cat": "名詞：組織・構造", "unit": 1, "lsKey": "HS_1301", "file": "HS_1301.html"}, {"en": "intelligence", "kana": "イン【テ】リジェンス", "ja": "知性・情報", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "technology", "kana": "テク【ノ】ロジー", "ja": "技術・テクノロジー", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "psychology", "kana": "サイ【コ】ロジー", "ja": "心理学", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "biology", "kana": "バイ【オ】ロジー", "ja": "生物学", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "geography", "kana": "ジ【オ】グラフィー", "ja": "地理学", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "astronomy", "kana": "ア【ストロ】ノミー", "ja": "天文学", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "linguistics", "kana": "リン【グィ】スティクス", "ja": "言語学", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "neuroscience", "kana": "【ニューロ】サイエンス", "ja": "神経科学", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "genetics", "kana": "ジェ【ネ】ティクス", "ja": "遺伝学", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "curriculum", "kana": "カ【リキュ】ラム", "ja": "カリキュラム・課程", "cat": "名詞：学問・知識", "unit": 1, "lsKey": "HS_1401", "file": "HS_1401.html"}, {"en": "anxiety", "kana": "アング【ザイ】エティ", "ja": "不安・心配", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "enthusiasm", "kana": "エン【スュー】ジアズム", "ja": "熱意・情熱", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "empathy", "kana": "【エム】パシー", "ja": "共感", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "ambition", "kana": "アム【ビ】ション", "ja": "野心・抱負", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "courage", "kana": "【カ】リッジ", "ja": "勇気", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "humility", "kana": "ヒュー【ミ】リティ", "ja": "謙虚さ", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "curiosity", "kana": "キュリ【オ】シティ", "ja": "好奇心", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "awareness", "kana": "ア【ウェア】ネス", "ja": "意識・気づき", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "imagination", "kana": "イマジ【ネイ】ション", "ja": "想像力", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "frustration", "kana": "フラス【トレイ】ション", "ja": "欲求不満・挫折感", "cat": "名詞：人間・感情", "unit": 1, "lsKey": "HS_1501", "file": "HS_1501.html"}, {"en": "concept", "kana": "【コン】セプト", "ja": "概念・コンセプト", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "factor", "kana": "【ファ】クター", "ja": "要因・要素", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "consequence", "kana": "【コン】シクウェンス", "ja": "結果・影響", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "phenomenon", "kana": "フィ【ノ】メノン", "ja": "現象", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "aspect", "kana": "【ア】スペクト", "ja": "側面・局面", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "outcome", "kana": "【アウト】カム", "ja": "結果・成果", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "impact", "kana": "【イム】パクト", "ja": "影響・衝撃", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "evidence", "kana": "【エ】ヴィデンス", "ja": "証拠", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "context", "kana": "【コン】テクスト", "ja": "文脈・状況", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "issue", "kana": "【イ】シュー", "ja": "問題・課題", "cat": "名詞：抽象・概念", "unit": 1, "lsKey": "HS_1601", "file": "HS_1601.html"}, {"en": "significant", "kana": "シグ【ニ】フィカント", "ja": "重要な・著しい", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "essential", "kana": "イ【セン】シャル", "ja": "必須の・本質的な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "crucial", "kana": "【クルー】シャル", "ja": "重大な・決定的な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "appropriate", "kana": "ア【プロウ】プリエット", "ja": "適切な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "efficient", "kana": "イ【フィ】シェント", "ja": "効率的な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "available", "kana": "ア【ヴェイ】ラブル", "ja": "利用可能な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "accurate", "kana": "【ア】キュレット", "ja": "正確な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "consistent", "kana": "コン【シス】テント", "ja": "一貫した", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "flexible", "kana": "【フレ】クシブル", "ja": "柔軟な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "adequate", "kana": "【ア】ディクウェット", "ja": "十分な・適切な", "cat": "形容詞：重要①", "unit": 1, "lsKey": "HS_1701", "file": "HS_1701.html"}, {"en": "dominant", "kana": "【ドミ】ナント", "ja": "支配的な・優勢な", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "inevitable", "kana": "イン【エビ】タブル", "ja": "避けられない", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "fundamental", "kana": "ファンダ【メン】タル", "ja": "基本的な・根本的な", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "rational", "kana": "【ラ】ショナル", "ja": "合理的な・理性的な", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "ethical", "kana": "【エ】シカル", "ja": "倫理的な", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "logical", "kana": "【ロ】ジカル", "ja": "論理的な", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "objective", "kana": "オブ【ジェク】ティブ", "ja": "客観的な", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "relevant", "kana": "【レ】リバント", "ja": "関連する・適切な", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "conscious", "kana": "【コン】シャス", "ja": "意識している", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "controversial", "kana": "コントロ【ヴァー】シャル", "ja": "議論を呼ぶ・物議をかもす", "cat": "形容詞：重要②", "unit": 1, "lsKey": "HS_1801", "file": "HS_1801.html"}, {"en": "complex", "kana": "【コン】プレックス", "ja": "複雑な", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "stable", "kana": "【ステイ】ブル", "ja": "安定した", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "vulnerable", "kana": "【ヴァル】ネラブル", "ja": "傷つきやすい・脆弱な", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "sophisticated", "kana": "ソ【フィス】ティケイティッド", "ja": "洗練された・高度な", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "transparent", "kana": "トランス【ペア】レント", "ja": "透明な・分かりやすい", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "toxic", "kana": "【トク】シック", "ja": "有毒な・有害な", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "fragile", "kana": "【フラ】ジャイル", "ja": "壊れやすい・脆弱な", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "renewable", "kana": "リ【ニュー】アブル", "ja": "再生可能な", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "ambitious", "kana": "アム【ビ】シャス", "ja": "野心的な", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "inherent", "kana": "イン【ヒア】レント", "ja": "本来の・生まれつきの", "cat": "形容詞：状態・性質", "unit": 1, "lsKey": "HS_1901", "file": "HS_1901.html"}, {"en": "approximately", "kana": "ア【プロク】シメトリー", "ja": "およそ・約", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "significantly", "kana": "シグ【ニ】フィカントリー", "ja": "著しく・大幅に", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "increasingly", "kana": "イン【クリー】シングリー", "ja": "ますます", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "consequently", "kana": "【コン】シクウェントリー", "ja": "その結果として", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "essentially", "kana": "イ【セン】シャリー", "ja": "本質的に", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "ultimately", "kana": "【アル】ティメトリー", "ja": "最終的に", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "whereas", "kana": "ウェア【ア】ズ", "ja": "一方で・～であるのに対し", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "despite", "kana": "ディス【パイト】", "ja": "～にもかかわらず", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "therefore", "kana": "【ゼア】フォー", "ja": "したがって・それゆえ", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}, {"en": "regarding", "kana": "リ【ガー】ディング", "ja": "～に関して", "cat": "副詞・接続表現", "unit": 1, "lsKey": "HS_2001", "file": "HS_2001.html"}];
+
+
+// ===== 音声 =====
+const synth=window.speechSynthesis; let isMuted=false;
+let _ev=null;
+function loadVoice(){const vs=synth.getVoices();const pref=['en-US','en-GB','en-AU'];for(const l of pref){const v=vs.find(x=>x.lang===l);if(v){_ev=v;return;}}const a=vs.find(x=>x.lang.startsWith('en'));if(a)_ev=a;}
+if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=loadVoice;
+loadVoice();
+function speak(t){synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;if(_ev)u.voice=_ev;synth.speak(u);}
+function speakIfOn(t){if(!isMuted)speak(t);}
+document.getElementById('muteWrap').addEventListener('click',()=>{isMuted=!isMuted;document.getElementById('muteTrack').classList.toggle('on',isMuted);document.getElementById('muteLabel').textContent=isMuted?'🔇 音声OFF':'🔊 音声ON';if(isMuted)synth.cancel();});
+function makeSpeakBtn(t){const b=document.createElement('button');b.className='speak-btn';b.innerHTML='<svg viewBox="0 0 24 24" fill="white" width="16" height="16"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';b.onclick=()=>speakIfOn(t);return b;}
+
+// ===== チェック単語を取得（localStorageを直接スキャン） =====
+function getStarredWords(){
+  // localStorageから star_ キーを全部読む
+  const starData={};
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k&&k.startsWith('star_')){
+        const raw=localStorage.getItem(k);
+        if(raw){try{starData[k]=JSON.parse(raw);}catch(e){}}
+      }
+    }
+  }catch(e){}
+  // ALL_WORDSと照合
+  return ALL_WORDS.filter(w=>{
+    const d=starData['star_'+w.lsKey];
+    return d&&d[w.en]===true;
+  });
+}
+
+function unstar(w){
+  try{
+    const raw=localStorage.getItem('star_'+w.lsKey);
+    if(raw){const d=JSON.parse(raw);delete d[w.en];localStorage.setItem('star_'+w.lsKey,JSON.stringify(d));}
+  }catch(e){}
+}
+
+function clearAll(){
+  if(!confirm('全チェックを解除しますか？'))return;
+  try{
+    for(let i=localStorage.length-1;i>=0;i--){
+      const k=localStorage.key(i);
+      if(k&&k.startsWith('star_'))localStorage.removeItem(k);
+    }
+  }catch(e){}
+  reload();
+}
+
+// ===== 状態 =====
+let currentMode='flashA', flashOrder='shuffle';
+let flashWords=[], flashIdx=0, flashMode='flashA', autoTimer=null, flashRevealed=false;
+let qWords=[], qIdx=0, qOk=0, qNg=0, qAnswered=false, qMode='quizAB';
+
+function reload(){
+  const words=getStarredWords();
+  document.getElementById('statNum').textContent=words.length;
+  setMode(currentMode);
+}
+
+function setMode(m){
+  currentMode=m;
+  ['flashA','flashB','quizAB','quizBA','list'].forEach(k=>{
+    document.getElementById('mode'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('active',k===m);
+  });
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+  ['viewFlash','viewQuiz','viewList','viewEmpty'].forEach(id=>{document.getElementById(id).style.display='none';});
+  const words=getStarredWords();
+  document.getElementById('statNum').textContent=words.length;
+  if(!words.length){document.getElementById('viewEmpty').style.display='block';return;}
+  if(m==='flashA'||m==='flashB'){renderFlashView(words,m);}
+  else if(m==='quizAB'||m==='quizBA'){renderQuizView(words,m);}
+  else if(m==='list'){renderListView(words);}
+}
+
+// ===== フラッシュ =====
+function renderFlashView(words,mode){
+  document.getElementById('viewFlash').style.display='block';
+  flashMode=mode;
+  if(flashOrder==='shuffle') flashWords=[...words].sort(()=>Math.random()-0.5);
+  else flashWords=[...words].sort((a,b)=>a.cat.localeCompare(b.cat,'ja')||a.unit-b.unit);
+  flashIdx=0; flashRevealed=false;
+  const wrap=document.getElementById('viewFlash');
+  wrap.innerHTML=
+    '<div class="flash-wrap">'+
+    '<div class="fmb"><span id="fModeBadge">'+(mode==='flashA'?'📖 英語→意味':'📖 意味→英語')+'</span></div>'+
+    '<div class="order-bar">'+
+    '<button class="ord-btn '+(flashOrder==='shuffle'?'active':'')+'" onclick="setOrder(\'shuffle\')">🔀 シャッフル</button>'+
+    '<button class="ord-btn '+(flashOrder==='unit'?'active':'')+'" onclick="setOrder(\'unit\')">📚 単元順</button>'+
+    '</div>'+
+    '<div class="flash-card" id="fCard" onclick="onFTap()">'+
+    '<button class="speak-btn" style="margin-bottom:8px;" onclick="event.stopPropagation();speakIfOn(flashWords[flashIdx]&&flashWords[flashIdx].en||\'\')">'+
+    '<svg viewBox="0 0 24 24" fill="white" width="16" height="16"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>'+
+    '</button>'+
+    '<div class="flash-hint" id="fHint">タップして答えを確認</div>'+
+    '<div class="flash-main" id="fMain">-</div>'+
+    '<div class="flash-kana" id="fKana"></div>'+
+    '<div class="flash-ans" id="fAns"></div>'+
+    '<div class="flash-cat" id="fCat"></div>'+
+    '<div class="flash-counter" id="fCnt">1 / '+flashWords.length+'</div>'+
+    '<div class="flash-prog"><div class="flash-bar" id="fBar" style="width:'+(100/flashWords.length)+'%"></div></div>'+
+    '</div>'+
+    '<div class="flash-ctrl">'+
+    '<button class="fc fc-prev" onclick="fPrev()">◀ 前へ</button>'+
+    '<button class="fc fc-play" id="fPlayBtn" onclick="fToggleAuto()">▶ 自動</button>'+
+    '<button class="fc fc-stop" id="fStopBtn" onclick="fStopAuto()" style="display:none;">⏹ 停止</button>'+
+    '<button class="fc fc-next2" onclick="fNext()">次へ ▶</button>'+
+    '</div></div>';
+  renderFlashCard();
+}
+
+function renderFlashCard(){
+  const w=flashWords[flashIdx]; if(!w)return;
+  flashRevealed=false;
+  document.getElementById('fCnt').textContent=(flashIdx+1)+' / '+flashWords.length;
+  document.getElementById('fBar').style.width=((flashIdx+1)/flashWords.length*100)+'%';
+  document.getElementById('fCat').textContent=w.cat+' 単元'+w.unit;
+  document.getElementById('fAns').style.display='none';
+  if(flashMode==='flashA'){
+    document.getElementById('fHint').textContent='タップして意味を確認';
+    document.getElementById('fMain').textContent=w.en;
+    document.getElementById('fKana').textContent=w.kana;
+    document.getElementById('fAns').textContent=w.ja;
+  }else{
+    document.getElementById('fHint').textContent='タップして英語を確認';
+    document.getElementById('fMain').textContent=w.ja;
+    document.getElementById('fKana').textContent='';
+    document.getElementById('fAns').textContent=w.en+' ('+w.kana+')';
+  }
+  speakIfOn(w.en);
+}
+function onFTap(){if(!flashRevealed){flashRevealed=true;document.getElementById('fAns').style.display='block';}else fNext();}
+function fNext(){if(flashIdx<flashWords.length-1){flashIdx++;renderFlashCard();}else{fStopAuto();flashIdx=0;renderFlashCard();}}
+function fPrev(){if(flashIdx>0){flashIdx--;renderFlashCard();}}
+function fToggleAuto(){
+  if(autoTimer){fStopAuto();return;}
+  document.getElementById('fPlayBtn').style.display='none';
+  document.getElementById('fStopBtn').style.display='inline-block';
+  flashIdx=0;renderFlashCard();
+  autoTimer=setInterval(()=>{if(!flashRevealed){flashRevealed=true;document.getElementById('fAns').style.display='block';}else fNext();},2000);
+}
+function fStopAuto(){clearInterval(autoTimer);autoTimer=null;const pb=document.getElementById('fPlayBtn');const sb=document.getElementById('fStopBtn');if(pb)pb.style.display='inline-block';if(sb)sb.style.display='none';}
+function setOrder(o){flashOrder=o;setMode(currentMode);}
+
+// ===== 四択 =====
+function renderQuizView(words,mode){
+  document.getElementById('viewQuiz').style.display='block';
+  qWords=[...words].sort(()=>Math.random()-0.5);
+  qIdx=0;qOk=0;qNg=0;qMode=mode;
+  const wrap=document.getElementById('viewQuiz');
+  wrap.innerHTML=
+    '<div class="quiz-wrap">'+
+    '<div class="score-bar" id="qScore">'+
+    '<div class="s-item"><div class="s-val s-ok" id="qOkEl">0</div><div class="s-lbl">✅ 正解</div></div>'+
+    '<div class="s-item"><div class="s-val s-ng" id="qNgEl">0</div><div class="s-lbl">❌ 不正解</div></div>'+
+    '<div class="s-item"><div class="s-val s-rt" id="qRtEl">--%</div><div class="s-lbl">正解率</div></div>'+
+    '</div>'+
+    '<div class="quiz-card">'+
+    '<div id="qSpeak" style="display:flex;justify-content:center;margin-bottom:8px;"></div>'+
+    '<div class="quiz-q" id="qQ">-</div>'+
+    '<div class="quiz-kana" id="qKana"></div>'+
+    '<div class="quiz-sub" id="qSub"></div>'+
+    '<div class="quiz-num" id="qNum"></div>'+
+    '</div>'+
+    '<div class="choices" id="qChoices"></div>'+
+    '<div class="quiz-result" id="qResult"></div>'+
+    '</div>';
+  renderQuiz();
+}
+
+function renderQuiz(){
+  qAnswered=false;
+  const w=qWords[qIdx];if(!w)return;
+  document.getElementById('qNum').textContent=(qIdx+1)+'/'+qWords.length;
+  document.getElementById('qResult').textContent='';
+  document.getElementById('qResult').className='quiz-result';
+  document.getElementById('qSub').textContent=w.cat+' 単元'+w.unit;
+  const sw=document.getElementById('qSpeak');sw.innerHTML='';sw.appendChild(makeSpeakBtn(w.en));
+  speakIfOn(w.en);
+  let qText,aField;
+  if(qMode==='quizAB'){qText=w.en;document.getElementById('qKana').textContent=w.kana;aField='ja';}
+  else{qText=w.ja;document.getElementById('qKana').textContent='';aField='en';}
+  document.getElementById('qQ').textContent=qText;
+  const pool=ALL_WORDS.filter(x=>x[aField]!==w[aField]).sort(()=>Math.random()-0.5).slice(0,3).map(x=>x[aField]);
+  const choices=[w[aField],...pool].sort(()=>Math.random()-0.5);
+  const div=document.getElementById('qChoices');div.innerHTML='';
+  choices.forEach(c=>{const b=document.createElement('button');b.className='choice-btn';b.textContent=c;b.addEventListener('click',()=>answerQ(b,c,w[aField]));div.appendChild(b);});
+}
+function answerQ(btn,chosen,correct){
+  if(qAnswered)return;qAnswered=true;
+  const ok=chosen===correct;btn.classList.add(ok?'correct':'wrong');
+  if(!ok){document.querySelectorAll('.choice-btn').forEach(b=>{if(b.textContent===correct)b.classList.add('show-correct')});qNg++;}else qOk++;
+  document.getElementById('qResult').textContent=ok?'✅ 正解！':'❌ 正解：'+correct;
+  document.getElementById('qResult').className='quiz-result '+(ok?'ok':'ng');
+  const done=qIdx+1;
+  document.getElementById('qOkEl').textContent=qOk;
+  document.getElementById('qNgEl').textContent=qNg;
+  document.getElementById('qRtEl').textContent=Math.round(qOk/done*100)+'%';
+  document.getElementById('qScore').classList.add('show');
+  setTimeout(()=>{qIdx++;if(qIdx<qWords.length)renderQuiz();else{qIdx=0;qWords.sort(()=>Math.random()-0.5);renderQuiz();}},1300);
+}
+
+// ===== 一覧 =====
+function renderListView(words){
+  document.getElementById('viewList').style.display='block';
+  const wrap=document.getElementById('viewList');
+  wrap.innerHTML='<div class="list-wrap" id="listInner"></div>';
+  const inner=document.getElementById('listInner');
+  const groups={};
+  words.forEach(w=>{const k=w.cat+'_'+w.unit;if(!groups[k])groups[k]={cat:w.cat,unit:w.unit,file:w.file,words:[]};groups[k].words.push(w);});
+  Object.values(groups).forEach(g=>{
+    const sec=document.createElement('div');sec.className='cat-sec';
+    const hd=document.createElement('div');hd.className='cat-sec-hd';
+    hd.innerHTML='<span>📖 '+g.cat+' 単元'+g.unit+'</span>';
+    const lnk=document.createElement('a');lnk.style.cssText='font-size:0.72rem;color:#f59e0b;cursor:pointer;';
+    lnk.textContent='\u2192 \u5358\u5143\u3092\u958b\u304f';lnk.onclick=()=>location.href=g.file;hd.appendChild(lnk);
+    sec.appendChild(hd);
+    const tbl=document.createElement('table');tbl.className='wl-table';
+    g.words.forEach(w=>{
+      const tr=document.createElement('tr');
+      const ts=document.createElement('td');ts.className='wl-star';ts.textContent='⭐';
+      ts.title='タップで解除';ts.addEventListener('click',()=>{unstar(w);tr.style.opacity='0.3';setTimeout(()=>{tr.remove();reload();},400);});
+      tr.appendChild(ts);
+      const te=document.createElement('td');te.className='wl-en';te.textContent=w.en;tr.appendChild(te);
+      const tk=document.createElement('td');tk.className='wl-kana';tk.textContent=w.kana;tr.appendChild(tk);
+      const tj=document.createElement('td');tj.className='wl-ja';tj.textContent=w.ja;tr.appendChild(tj);
+      const tsp=document.createElement('td');tsp.className='wl-spk';tsp.appendChild(makeSpeakBtn(w.en));tr.appendChild(tsp);
+      tbl.appendChild(tr);
+    });
+    sec.appendChild(tbl);inner.appendChild(sec);
+  });
+}
+
+// ===== タブに戻ったとき自動更新 =====
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reload();});
+window.addEventListener('focus',()=>reload());
+
+// ===== 起動 =====
+setMode('flashA');
+
+</script>
+
+</body>
+</html>
